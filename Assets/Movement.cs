@@ -7,7 +7,7 @@ public class Movement : MonoBehaviour
     private float speed = 5f;
 
     [SerializeField]
-    private float mouseSens = 5f;
+    private float mouseSens = 0.1f;
 
     private Vector3 moveDirection;
     private float yRot;
@@ -16,6 +16,7 @@ public class Movement : MonoBehaviour
     void Update()
     {
         HandleMovement();
+        ///handleRotation();
     }
     private void HandleMovement()
     {
