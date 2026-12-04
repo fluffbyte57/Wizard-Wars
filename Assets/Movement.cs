@@ -1,3 +1,4 @@
+using Unity.Mathematics;
 using UnityEngine;
 
 public class Movement : MonoBehaviour
@@ -7,9 +8,29 @@ public class Movement : MonoBehaviour
 
     [SerializeField]
     private float mouseSens = 5f;
+
+    private Vector3 moveDirection;
+    private float yRot;
     // Update is called once per frame
+
     void Update()
     {
-        
+        HandleMovement();
+    }
+    private void HandleMovement()
+    {
+        float horizontal = Input.GetAxis("Horizontal");
+        float vertical = Input.GetAxis("Vertical");
+
+        moveDirection = new Vector3(horizontal, 0f, vertical).normalized;
+
+        transform.Translate(moveDirection * speed * Time.deltaTime);
+    }
+    private void handleRotation()
+    {
+        float mouseX = Input.GetAxis("Mouse X");
+        yRot += mouseX * mouseSens;
+
+        transform.rotation = quaternion.Euler(0f, yRot, 0f);
     }
 }
