@@ -1,5 +1,6 @@
 using Unity.Mathematics;
 using UnityEngine;
+using UnityEngine.TextCore.Text;
 
 public class Movement : MonoBehaviour
 {
@@ -7,13 +8,20 @@ public class Movement : MonoBehaviour
     private float speed = 5f;
 
     [SerializeField]
-    private float mouseSens = 0.1f;
+    private float gravity = -9.81f;
 
-    private Vector3 moveDirection;
-    private float yRot;
-    // Update is called once per frame
+    [SerializeField]
+    private float jumpHeight = 2f;
 
-    void Update()
+    private CharacterController controller;
+    private Vector3 velocity;
+
+    private void Start()
+    {
+        controller = GetComponent<CharacterController>();
+    }
+
+    private void Update()
     {
         HandleMovement();
         ///handleRotation();
@@ -23,15 +31,21 @@ public class Movement : MonoBehaviour
         float horizontal = Input.GetAxis("Horizontal");
         float vertical = Input.GetAxis("Vertical");
 
-        moveDirection = new Vector3(horizontal, 0f, vertical).normalized;
+        Vector3 movement = new Vector3(horizontal, 0f, vertical).normalized;
 
-        transform.Translate(moveDirection * speed * Time.deltaTime);
-    }
-    private void handleRotation()
-    {
-        float mouseX = Input.GetAxis("Mouse X");
-        yRot += mouseX * mouseSens;
+        controller.Move(movement * speed * Time.deltaTime);
 
-        transform.rotation = quaternion.Euler(0f, yRot, 0f);
+        if (controller.isGrounded && velocity.y < 0)
+        {
+            velocity.y = 2f;
+        }
+        if (controller.isGrounded && Input.GetButtonDown("Jump"))
+        {
+            velocity.y = Mathf.Sqrt(jumpHeight * -2f * gravity);
+        }
+
+        velocity.y += gravity * Time.deltaTime;
+
+        controller.Move(velocity * Time.deltaTime);
     }
 }
